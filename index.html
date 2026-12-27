@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCare — Hospital Management</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f4f8;--surface:#ffffff;--text:#1a2332;--muted:#64748b;
+  --primary:#0d9488;--primary-dark:#0f766e;--primary-light:#ccfbf1;
+  --danger:#e11d48;--success:#16a34a;--warning:#d97706;
+  --border:#e2e8f0;--sidebar:#134e4a;--sidebar-hover:#115e59;
+  --shadow:0 1px 3px rgba(15,23,42,.08),0 1px 2px rgba(15,23,42,.06);
+  --shadow-lg:0 10px 40px rgba(15,23,42,.15);
+}
+html,body{height:100%}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);font-size:14px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+code{background:#e2e8f0;padding:2px 6px;border-radius:4px;font-size:12px;font-family:'Courier New',monospace}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+
+/* ============ LOGIN ============ */
+.login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#134e4a 0%,#0d9488 50%,#14b8a6 100%);
+  padding:24px;position:relative;overflow:hidden;
+}
+.login-screen::before{
+  content:'';position:absolute;width:600px;height:600px;border-radius:50%;
+  background:rgba(255,255,255,.05);top:-200px;right:-200px;
+}
+.login-screen::after{
+  content:'';position:absolute;width:400px;height:400px;border-radius:50%;
+  background:rgba(255,255,255,.05);bottom:-150px;left:-100px;
+}
+.login-card{
+  background:#fff;padding:44px 40px;border-radius:20px;width:100%;max-width:400px;
+  box-shadow:var(--shadow-lg);position:relative;z-index:1;text-align:center;
+}
+.login-logo{
+  width:64px;height:64px;border-radius:18px;
+  background:linear-gradient(135deg,#0d9488,#14b8a6);
+  color:#fff;font-size:36px;font-weight:700;display:flex;
+  align-items:center;justify-content:center;margin:0 auto 20px;
+  box-shadow:0 8px 24px rgba(13,148,136,.35);
+}
+.login-card h1{font-size:22px;margin-bottom:6px;font-weight:700;letter-spacing:-.3px}
+.login-card .sub{font-size:13px;color:var(--muted);margin-bottom:28px}
+.login-card .field{text-align:left;margin-bottom:18px}
+.login-card label{display:block;font-size:12px;font-weight:600;
+  margin-bottom:6px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.login-error{
+  color:var(--danger);font-size:13px;min-height:20px;margin-bottom:10px;
+  font-weight:600;text-align:left;
+}
+.login-hint{
+  font-size:12px;color:var(--muted);margin-top:18px;padding-top:16px;
+  border-top:1px solid var(--border);
+}
+.login-reset{
+  font-size:12px;color:var(--primary);margin-top:12px;cursor:pointer;
+  background:none;border:none;font-family:inherit;text-decoration:none;
+  font-weight:600;
+}
+.login-reset:hover{text-decoration:underline}
+
+/* ============ APP LAYOUT ============ */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:240px;background:var(--sidebar);color:#a7f3d0;
+  display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;
+  z-index:20;transition:transform .25s ease;
+}
+.brand{
+  display:flex;align-items:center;gap:12px;padding:22px 20px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+.brand-logo{
+  width:40px;height:40px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,#14b8a6,#0d9488);
+  color:#fff;font-size:24px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.brand-text strong{display:block;font-size:15px;color:#fff;font-weight:700}
+.brand-text small{font-size:11px;color:#5eead4;opacity:.7}
+.nav{flex:1;padding:12px 10px;overflow-y:auto}
+.nav a{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;
+  border-radius:10px;color:#a7f3d0;text-decoration:none;
+  font-size:13.5px;margin-bottom:3px;transition:.15s;font-weight:500;
+}
+.nav a i{font-style:normal;width:20px;text-align:center;font-size:16px}
+.nav a:hover{background:var(--sidebar-hover);color:#fff}
+.nav a.active{background:#0d9488;color:#fff;box-shadow:0 4px 12px rgba(13,148,136,.4)}
+.sidebar-foot{padding:14px;border-top:1px solid rgba(255,255,255,.1)}
+
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{
+  background:var(--surface);padding:18px 28px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:10;
+}
+.topbar h1{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.topbar-right{font-size:13px;color:var(--muted)}
+.view{padding:28px;flex:1;overflow-x:auto;max-width:100%}
+
+/* ============ COMPONENTS ============ */
+.btn{
+  border:none;border-radius:10px;padding:10px 18px;font-size:13.5px;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:.15s;display:inline-flex;
+  align-items:center;gap:7px;text-decoration:none;line-height:1.3;
+}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(13,148,136,.25)}
+.btn-primary:hover{background:var(--primary-dark);box-shadow:0 4px 12px rgba(13,148,136,.35)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#be123c}
+.btn-ghost{background:rgba(255,255,255,.1);color:#a7f3d0}
+.btn-ghost:hover{background:rgba(255,255,255,.2);color:#fff}
+.btn-outline{background:#fff;color:var(--text);border:1.5px solid var(--border)}
+.btn-outline:hover{background:#f8fafc;border-color:var(--primary);color:var(--primary)}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
+.btn-block{width:100%;justify-content:center}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.input,select,textarea{
+  width:100%;padding:11px 14px;border:1.5px solid var(--border);
+  border-radius:10px;font-size:14px;font-family:inherit;
+  background:#fff;color:var(--text);transition:.15s;
+}
+.input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--primary);
+  box-shadow:0 0 0 4px rgba(13,148,136,.12);
+}
+textarea{resize:vertical;min-height:80px}
+.field{margin-bottom:16px}
+.field label{
+  display:block;font-size:12px;font-weight:600;margin-bottom:6px;
+  color:var(--muted);text-transform:uppercase;letter-spacing:.4px;
+}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.row{grid-template-columns:1fr}}
+
+.card{
+  background:var(--surface);border-radius:14px;padding:22px;
+  box-shadow:var(--shadow);margin-bottom:22px;border:1px solid var(--border);
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:18px;flex-wrap:wrap;gap:12px;
+}
+.card-head h2{font-size:16px;font-weight:700}
+
+.table-wrap{
+  overflow-x:auto;background:var(--surface);border-radius:14px;
+  box-shadow:var(--shadow);border:1px solid var(--border);
+}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{
+  text-align:left;padding:13px 16px;background:#f8fafc;color:var(--muted);
+  font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;
+  border-bottom:1px solid var(--border);white-space:nowrap;
+}
+td{padding:13px 16px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:.12s}
+tbody tr:hover{background:#f8fafc}
+
+.badge{
+  display:inline-block;padding:3px 10px;border-radius:99px;
+  font-size:11px;font-weight:700;white-space:nowrap;letter-spacing:.2px;
+}
+.badge-green{background:#dcfce7;color:#166534}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-amber{background:#fef3c7;color:#92400e}
+.badge-blue{background:#dbeafe;color:#1e40af}
+.badge-teal{background:#ccfbf1;color:#115e59}
+
+.stat-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;
+}
+.stat{
+  background:var(--surface);border-radius:14px;padding:20px;
+  box-shadow:var(--shadow);border:1px solid var(--border);
+  display:flex;align-items:center;gap:14px;
+}
+.stat-icon{
+  width:48px;height:48px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+}
+.stat-icon.teal{background:#ccfbf1;color:#0d9488}
+.stat-icon.blue{background:#dbeafe;color:#2563eb}
+.stat-icon.amber{background:#fef3c7;color:#d97706}
+.stat-icon.rose{background:#ffe4e6;color:#e11d48}
+.stat-icon.green{background:#dcfce7;color:#16a34a}
+.stat-icon.purple{background:#ede9fe;color:#7c3aed}
+.stat .num{font-size:24px;font-weight:800;line-height:1.1}
+.stat .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+
+.empty{text-align:center;padding:44px;color:var(--muted);font-size:13.5px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,.55);
+  display:flex;align-items:center;justify-content:center;
+  z-index:100;padding:20px;backdrop-filter:blur(4px);
+}
+.modal{
+  background:#fff;border-radius:16px;width:100%;max-width:540px;
+  max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);
+  animation:modalIn .2s ease;
+}
+@keyframes modalIn{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-head{
+  padding:20px 24px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.modal-head h3{font-size:16px;font-weight:700}
+.modal-close{
+  background:none;border:none;font-size:26px;cursor:pointer;
+  color:var(--muted);line-height:1;padding:0;width:32px;height:32px;
+  border-radius:8px;transition:.15s;
+}
+.modal-close:hover{background:#f1f5f9;color:var(--text)}
+.modal-body{padding:24px}
+.modal-foot{
+  padding:16px 24px;border-top:1px solid var(--border);
+  display:flex;justify-content:flex-end;gap:10px;
+}
+
+#toastRoot{
+  position:fixed;bottom:24px;right:24px;z-index:200;
+  display:flex;flex-direction:column;gap:10px;pointer-events:none;
+}
+.toast{
+  background:#1a2332;color:#fff;padding:13px 20px;border-radius:10px;
+  font-size:13.5px;font-weight:500;box-shadow:var(--shadow-lg);
+  animation:slideIn .25s ease;max-width:340px;
+}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--danger)}
+@keyframes slideIn{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+
+/* Mobile */
+@media(max-width:860px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:none}
+  .main{margin-left:0}
+  .brand-text,.nav a span{display:none}
+  .sidebar{width:70px}
+  .sidebar.open{width:240px}
+  .sidebar.open .brand-text,.sidebar.open .nav a span{display:block}
+  .nav a{justify-content:center;padding:12px}
+  .sidebar.open .nav a{justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN ==================== -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">+</div>
+    <h1 id="loginHospitalName">MediCare</h1>
+    <p class="sub">Hospital Management System</p>
+    <div class="field">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" class="input"
+             placeholder="Enter your password" autocomplete="off">
+    </div>
+    <div class="login-error" id="loginError"></div>
+    <button type="button" class="btn btn-primary btn-block" id="loginBtn"
+            onclick="attemptLogin()">Sign In</button>
+    <p class="login-hint">Default password: <code>admin123</code></p>
+    <button type="button" class="login-reset" onclick="resetFromLogin()">
+      Forgot password? Reset all data
+    </button>
+  </div>
+</div>
+
+<!-- ==================== APP ==================== -->
+<div id="app" class="app hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">+</div>
+      <div class="brand-text">
+        <strong id="brandName">MediCare</strong>
+        <small>Hospital</small>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <a href="#/dashboard" data-route="dashboard"><i>▦</i><span>Dashboard</span></a>
+      <a href="#/patients" data-route="patients"><i>👤</i><span>Patients</span></a>
+      <a href="#/doctors" data-route="doctors"><i>🩺</i><span>Doctors</span></a>
+      <a href="#/appointments" data-route="appointments"><i>📅</i><span>Appointments</span></a>
+      <a href="#/prescriptions" data-route="prescriptions"><i>📋</i><span>Prescriptions</span></a>
+      <a href="#/wards" data-route="wards"><i>🛏</i><span>Wards</span></a>
+      <a href="#/pharmacy" data-route="pharmacy"><i>💊</i><span>Pharmacy</span></a>
+      <a href="#/billing" data-route="billing"><i>💳</i><span>Billing</span></a>
+      <a href="#/reports" data-route="reports"><i>📊</i><span>Reports</span></a>
+      <a href="#/settings" data-route="settings"><i>⚙</i><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="btn btn-ghost btn-sm btn-block" onclick="doLogout()">Log out</button>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="topbar-right" id="todayLabel"></div>
+    </header>
+    <div id="view" class="view"></div>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+/* =====================================================================
+   SECTION 1 — DATA LAYER
+===================================================================== */
+var STORAGE_KEY = 'medicare_hms_v1';
+
+function defaultData() {
+  return {
+    settings: { hospitalName: 'MediCare', password: 'admin123', currency: '৳' },
+    patients: [], doctors: [], appointments: [], prescriptions: [],
+    wards: [], admissions: [], medicines: [], sales: [], bills: [],
+    counters: { patient:0, doctor:0, appointment:0, prescription:0,
+                ward:0, admission:0, medicine:0, sale:0, bill:0 }
+  };
+}
+
+function loadData() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultData();
+    var parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return defaultData();
+    var base = defaultData();
+    var out = Object.assign({}, base, parsed);
+    out.settings = Object.assign({}, base.settings, parsed.settings || {});
+    out.counters = Object.assign({}, base.counters, parsed.counters || {});
+    if (!out.settings.password || typeof out.settings.password !== 'string')
+      out.settings.password = 'admin123';
+    if (!out.settings.hospitalName) out.settings.hospitalName = 'MediCare';
+    if (!out.settings.currency) out.settings.currency = '৳';
+    ['patients','doctors','appointments','prescriptions','wards',
+     'admissions','medicines','sales','bills'].forEach(function(k){
+      if (!Array.isArray(out[k])) out[k] = [];
+    });
+    return out;
+  } catch (e) { return defaultData(); }
+}
+
+var DB = loadData();
+
+function saveData() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); } catch (e) {}
+}
+
+function genId(key, prefix) {
+  DB.counters[key] = (DB.counters[key] || 0) + 1;
+  return prefix + String(DB.counters[key]).padStart(4, '0');
+}
+
+/* =====================================================================
+   SECTION 2 — HELPERS
+===================================================================== */
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function todayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') +
+         '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  var d = new Date(iso + 'T00:00:00');
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+function fmtMoney(n) {
+  return DB.settings.currency + Number(n || 0).toFixed(2);
+}
+
+function toast(msg, type) {
+  var el = document.createElement('div');
+  el.className = 'toast ' + (type || '');
+  el.textContent = msg;
+  $('#toastRoot').appendChild(el);
+  setTimeout(function(){ el.remove(); }, 2600);
+}
+
+function openModal(title, bodyHTML, onSave, saveLabel) {
+  saveLabel = saveLabel || 'Save';
+  var root = $('#modalRoot');
+  root.innerHTML =
+    '<div class="modal-overlay" id="modalOverlay">' +
+      '<div class="modal">' +
+        '<div class="modal-head">' +
+          '<h3>' + esc(title) + '</h3>' +
+          '<button class="modal-close" id="modalClose">&times;</button>' +
+        '</div>' +
+        '<div class="modal-body">' + bodyHTML + '</div>' +
+        '<div class="modal-foot">' +
+          '<button class="btn btn-outline" id="modalCancel">Cancel</button>' +
+          (onSave ? '<button class="btn btn-primary" id="modalSave">' + esc(saveLabel) + '</button>' : '') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  var close = function(){ root.innerHTML = ''; };
+  $('#modalClose').onclick = close;
+  $('#modalCancel').onclick = close;
+  $('#modalOverlay').onclick = function(e){ if (e.target.id === 'modalOverlay') close(); };
+  if (onSave) {
+    $('#modalSave').onclick = function(){
+      var result = onSave();
+      if (result !== false) close();
+    };
+  }
+  return close;
+}
+
+function confirmDialog(msg, onYes) {
+  openModal('Confirm', '<p>' + esc(msg) + '</p>', function(){ onYes(); }, 'Yes, continue');
+}
+
+/* =====================================================================
+   SECTION 3 — LOGIN / LOGOUT  (GLOBAL, INLINE-SAFE)
+===================================================================== */
+function attemptLogin() {
+  var pwEl = document.getElementById('loginPassword');
+  var errEl = document.getElementById('loginError');
+  var entered = String(pwEl.value || '');
+
+  // Refresh DB in case it changed
+  DB = loadData();
+  var expected = String(DB.settings.password || 'admin123');
+
+  if (entered === expected) {
+    errEl.textContent = '';
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    document.getElementById('brandName').textContent = DB.settings.hospitalName;
+    document.getElementById('todayLabel').textContent =
+      new Date().toLocaleDateString('en-GB',
+        {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    document.getElementById('pageTitle').textContent = 'Dashboard';
+    renderRoute();
+  } else {
+    errEl.textContent = 'Incorrect password. Try "admin123".';
+    pwEl.value = '';
+    pwEl.focus();
+  }
+}
+
+function doLogout() {
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('loginError').textContent = '';
+}
+
+function resetFromLogin() {
+  if (confirm('This erases ALL saved data and restores the default password (admin123). Continue?')) {
+    try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+    location.reload();
+  }
+}
+
+/* Enter key on password */
+document.getElementById('loginPassword').addEventListener('keydown', function(e){
+  if (e.key === 'Enter') { e.preventDefault(); attemptLogin(); }
+});
+
+/* =====================================================================
+   SECTION 4 — DASHBOARD
+===================================================================== */
+function viewDashboard() {
+  var today = todayStr();
+  var todayAppts = DB.appointments.filter(function(a){ return a.date === today; });
+  var admitted = DB.admissions.filter(function(a){ return a.status === 'Admitted'; }).length;
+  var lowStock = DB.medicines.filter(function(m){ return m.qty <= (m.reorderLevel || 10); }).length;
+  var unpaid = DB.bills.filter(function(b){ return (b.paid || 0) < b.total; }).length;
+
+  var html = '<div class="stat-grid">' +
+    statCard('teal','👤', DB.patients.length, 'Total Patients') +
+    statCard('blue','🩺', DB.doctors.length, 'Doctors') +
+    statCard('amber','📅', todayAppts.length, 'Today\'s Appointments') +
+    statCard('rose','🛏', admitted, 'Admitted') +
+    statCard('purple','💊', lowStock, 'Low Stock') +
+    statCard('green','💳', unpaid, 'Unpaid Bills') +
+    '</div>';
+
+  html += '<div class="card" style="margin-top:22px">' +
+    '<div class="card-head"><h2>Today\'s Appointments (' + today + ')</h2></div>';
+  if (todayAppts.length === 0) {
+    html += '<div class="empty">No appointments scheduled for today.</div>';
+  } else {
+    html += '<div class="table-wrap"><table><thead><tr>' +
+      '<th>Serial</th><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th>' +
+      '</tr></thead><tbody>';
+    todayAppts.forEach(function(a){
+      var p = DB.patients.find(function(x){ return x.id === a.patientId; });
+      var d = DB.doctors.find(function(x){ return x.id === a.doctorId; });
+      html += '<tr>' +
+        '<td><strong>#' + a.serial + '</strong></td>' +
+        '<td>' + esc(a.time) + '</td>' +
+        '<td>' + esc(p ? p.name : '—') + '</td>' +
+        '<td>' + esc(d ? d.name : '—') + '</td>' +
+        '<td><span class="badge badge-blue">' + esc(a.status) + '</span></td>' +
+        '</tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function statCard(color, icon, num, label) {
+  return '<div class="stat">' +
+    '<div class="stat-icon ' + color + '">' + icon + '</div>' +
+    '<div><div class="num">' + num + '</div><div class="lbl">' + label + '</div></div>' +
+    '</div>';
+}
+
+/* =====================================================================
+   SECTION 5 — PATIENTS
+===================================================================== */
+function viewPatients() {
+  var rows = DB.patients.map(function(p){
+    return '<tr>' +
+      '<td><strong>' + esc(p.id) + '</strong></td>' +
+      '<td>' + esc(p.name) + '</td>' +
+      '<td>' + esc(p.age || '—') + ' / ' + esc(p.gender || '—') + '</td>' +
+      '<td>' + esc(p.phone || '—') + '</td>' +
+      '<td><span class="badge badge-red">' + esc(p.bloodGroup || '—') + '</span></td>' +
+      '<td>' + esc((p.allergies || '—').slice(0,40)) + '</td>' +
+      '<td class="actions">' +
+        '<button class="btn btn-sm btn-outline" onclick="editPatient(\'' + p.id + '\')">Edit</button>' +
+        '<button class="btn btn-sm btn-danger" onclick="deletePatient(\'' + p.id + '\')">Delete</button>' +
+      '</td></tr>';
+  }).join('');
+
+  return '<div class="card-head">' +
+    '<h2>Patients (' + DB.patients.length + ')</h2>' +
+    '<button class="btn btn-primary" onclick="addPatient()">+ Add Patient</button>' +
+    '</div>' +
+    '<div class="table-wrap"><table><thead><tr>' +
+    '<th>ID</th><th>Name</th><th>Age / Gender</th><th>Phone</th>' +
+    '<th>Blood</th><th>Allergies</th><th>Actions</th>' +
+    '</tr></thead><tbody>' +
+    (rows || '<tr><td colspan="7" class="empty">No patients yet. Click "Add Patient" to start.</td></tr>') +
+    '</tbody></table></div>';
+}
+
+function patientFormHTML(p) {
+  p = p || {};
+  var groups = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+  var genders = ['Male','Female','Other'];
+  return '' +
+    '<div class="field"><label>Full Name *</label>' +
+      '<input class="input" id="pName" value="' + esc(p.name || '') + '"></div>' +
+    '<div class="row">' +
+      '<div class="field"><label>Age</label>' +
+        '<input class="input" id="pAge" type="number" value="' + esc(p.age || '') + '"></div>' +
+      '<div class="field"><label>Gender</label><select id="pGender">' +
+        genders.map(function(g){ return '<option ' + (p.gender === g ? 'selected' : '') + '>' + g + '</option>'; }).join('') +
+      '</select></div></div>' +
+    '<div class="row">' +
+      '<div class="field"><label>Phone</label>' +
+        '<input class="input" id="pPhone" value="' + esc(p.phone || '') + '"></div>' +
+      '<div class="field"><label>Blood Group</label><select id="pBlood">' +
+        groups.map(function(b){ return '<option ' + (p.bloodGroup === b ? 'selected' : '') + '>' + b + '</option>'; }).join('') +
+      '</select></div></div>' +
+    '<div class="field"><label>Address</label>' +
+      '<input class="input" id="pAddress" value="' + esc(p.address || '') + '"></div>' +
+    '<div class="field"><label>Allergies</label>' +
+      '<textarea id="pAllergies">' + esc(p.allergies || '') + '</textarea></div>' +
+    '<div class="field"><label>Medical History</label>' +
+      '<textarea id="pHistory">' + esc(p.history || '') + '</textarea></div>';
+}
+
+function addPatient() {
+  openModal('Add Patient', patientFormHTML(), function(){
+    var name = $('#pName').value.trim();
+    if (!name) { toast('Name is required', 'error'); return false; }
+    DB.patients.push({
+      id: genId('patient','P'), name: name,
+      age: $('#pAge').value, gender: $('#pGender').value,
+      phone: $('#pPhone').value.trim(),
+      bloodGroup: $('#pBlood').value,
+      address: $('#pAddress').value.trim(),
+      allergies: $('#pAllergies').value.trim(),
+      history: $('#pHistory').value.trim(),
+      createdAt: new Date().toISOString()
+    });
+    saveData(); toast('Patient added', 'success'); renderRoute();
+  });
+}
+
+function editPatient(id) {
+  var p = DB.patients.find(function(x){ return x.id === id; });
+  if (!p) return;
+  openModal('Edit Patient', patientFormHTML(p), function(){
+    var name = $('#pName').value.trim();
+    if (!name) { toast('Name is required', 'error'); return false; }
+    p.name = name;
+    p.age = $('#pAge').value;
+    p.gender = $('#pGender').value;
+    p.phone = $('#pPhone').value.trim();
+    p.bloodGroup = $('#pBlood').value;
+    p.address = $('#pAddress').value.trim();
+    p.allergies = $('#pAllergies').value.trim();
+    p.history = $('#pHistory').value.trim();
+    saveData(); toast('Patient updated', 'success'); renderRoute();
+  });
+}
+
+function deletePatient(id) {
+  confirmDialog('Delete this patient?', function(){
+    DB.patients = DB.patients.filter(function(x){ return x.id !== id; });
+    saveData(); toast('Patient deleted'); renderRoute();
+  });
+}
+
+/* =====================================================================
+   SECTION 6 — DOCTORS
+===================================================================== */
+function viewDoctors() {
+  var rows = DB.doctors.map(function(d){
+    return '<tr>' +
+      '<td><strong>' + esc(d.id) + '</strong></td>' +
+      '<td>' + esc(d.name) + '</td>' +
+      '<td>' + esc(d.department || '—') + '</td>' +
+      '<td>' + esc(d.phone || '—') + '</td>' +
+      '<td>' + fmtMoney(d.fee) + '</td>' +
+      '<td>' + esc(d.schedule || '—') + '</td>' +
+      '<td class="actions">' +
+        '<button class="btn btn-sm btn-outline" onclick="editDoctor(\'' + d.id + '\')">Edit</button>' +
+        '<button class="btn btn-sm btn-danger" onclick="deleteDoctor(\'' + d.id + '\')">Delete</button>' +
+      '</td></tr>';
+  }).join('');
+
+  return '<div class="card-head">' +
+    '<h2>Doctors (' + DB.doctors.length + ')</h2>' +
+    '<button class="btn btn-primary" onclick="addDoctor()">+ Add Doctor</button>' +
+    '</div>' +
+    '<div class="table-wrap"><table><thead><tr>' +
+    '<th>ID</th><th>Name</th><th>Department</th><th>Phone</th>' +
+    '<th>Fee</th><th>Schedule</th><th>Actions</th>' +
+    '</tr></thead><tbody>' +
+    (rows || '<tr><td colspan="7" class="empty">No doctors yet.</td></tr>') +
+    '</tbody></table></div>';
+}
+
+function doctorFormHTML(d) {
+  d = d || {};
+  return '' +
+    '<div class="field"><label>Full Name *</label>' +
+      '<input class="input" id="dName" value="' + esc(d.name || '') + '"></div>' +
+    '<div class="row">' +
+      '<div class="field"><label>Department</label>' +
+        '<input class="input" id="dDept" value="' + esc(d.department || '') + '"></div>' +
+      '<div class="field"><label>Phone</label>' +
+        '<input class="input" id="dPhone" value="' + esc(d.phone || '') + '"></div>' +
+    '</div>' +
+    '<div class="row">' +
+      '<div class="field"><label>Consultation Fee</label>' +
+        '<input class="input" id="dFee" type="number" value="' + esc(d.fee || '') + '"></div>' +
+      '<div class="field"><label>Schedule</label>' +
+        '<input class="input" id="dSchedule" placeholder="e.g. Sat-Wed 5pm-9pm" value="' + esc(d.schedule || '') + '"></div>' +
+    '</div>';
+}
+
+function addDoctor() {
+  openModal('Add Doctor', doctorFormHTML(), function(){
+    var name = $('#dName').value.trim();
+    if (!name) { toast('Name is required', 'error'); return false; }
+    DB.doctors.push({
+      id: genId('doctor','D'), name: name,
+      department: $('#dDept').value.trim(),
+      phone: $('#dPhone').value.trim(),
+      fee: Number($('#dFee').value) || 0,
+      schedule: $('#dSchedule').value.trim()
+    });
+    saveData(); toast('Doctor added', 'success'); renderRoute();
+  });
+}
+
+function editDoctor(id) {
+  var d = DB.doctors.find(function(x){ return x.id === id; });
+  if (!d) return;
+  openModal('Edit Doctor', doctorFormHTML(d), function(){
+    var name = $('#dName').value.trim();
+    if (!name) { toast('Name is required', 'error'); return false; }
+    d.name = name;
+    d.department = $('#dDept').value.trim();
+    d.phone = $('#dPhone').value.trim();
+    d.fee = Number($('#dFee').value) || 0;
+    d.schedule = $('#dSchedule').value.trim();
+    saveData(); toast('Doctor updated', 'success'); renderRoute();
+  });
+}
+
+function deleteDoctor(id) {
+  confirmDialog('Delete this doctor?', function(){
+    DB.doctors = DB.doctors.filter(function(x){ return x.id !== id; });
+    saveData(); toast('Doctor deleted'); renderRoute();
+  });
+}
+
+/* =====================================================================
+   SECTION 7 — APPOINTMENTS
+===================================================================== */
+function nextSerialFor(date, doctorId) {
+  return DB.appointments.filter(function(a){
+    return a.date === date && a.doctorId === doctorId;
+  }).length + 1;
+}
+
+function viewAppointments() {
+  var sorted = DB.appointments.slice().sort(function(a,b){
+    return (a.date + a.time).localeCompare(b.date + b.time);
+  });
+  var rows = sorted.map(function(a){
+    var p = DB.patients.find(function(x){ return x.id === a.patientId; });
+    var d = DB.doctors.find(function(x){ return x.id === a.doctorId; });
+    var cls = a.status === 'Completed' ? 'badge-green' :
+              a.status === 'Cancelled' ? 'badge-red' : 'badge-blue';
+    return '<tr>' +
+      '<td><strong>#' + a.serial + '</strong></td>' +
+      '<td>' + fmtDate(a.date) + '</td>' +
+      '<td>' + esc(a.time) + '</td>' +
+      '<td>' + esc(p ? p.name : '—') + '</td>' +
+      '<td>' + esc(d ? d.name : '—') + '</td>' +
+      '<td><span class="badge ' + cls + '">' + esc(a.status) + '</span></td>' +
+      '<td class="actions">' +
+        (a.status === 'Booked' ?
+          '<button class="btn btn-sm btn-outline" onclick="completeAppt(\'' + a.id + '\')">Complete</button>' +
+          '<button class="btn btn-sm btn-outline" onclick="cancelAppt(\'' + a.id + '\')">Cancel</button>' : '') +
+        '<button class="btn btn-sm btn-danger" onclick="deleteAppt(\'' + a.id + '\')">Delete</button>' +
+      '</td></tr>';
+  }).join('');
+
+  return '<div class="card-head">' +
+    '<h2>Appointments (' + DB.appointments.length + ')</h2>' +
+    '<button class="btn btn-primary" onclick="addAppointment()">+ Book Appointment</button>' +
+    '</div>' +
+    '<div class="table-wrap"><table><thead><tr>' +
+    '<th>Serial</th><th>Date</th><th>Time</th><th>Patient</th>' +
+    '<th>Doctor</th><th>Status</th><th>Actions</th>' +
+    '</tr></thead><tbody>' +
+    (rows || '<tr><td colspan="7" class="empty">No appointments.</td></tr>') +
+    '</tbody></table></div>';
+}
+
+function addAppointment() {
+  if (DB.patients.length === 0 || DB.doctors.length === 0) {
+    toast('Add at least one patient and one doctor first', 'error');
+    return;
+  }
+  var body = '' +
+    '<div class="field"><label>Patient</label><select id="aPatient">' +
+      DB.patients.map(function(p){
+        return '<option value="' + p.id + '">' + esc(p.name) + ' (' + p.id + ')</option>';
+      }).join('') +
+    '</select></div>' +
+    '<div class="field"><label>Doctor</label><select id="aDoctor">' +
+      DB.doctors.map(function(d){
+        return '<option value="' + d.id + '">' + esc(d.name) + ' — ' + esc(d.department || '') + '</option>';
+      }).join('') +
+    '</select></div>' +
+    '<div class="row">' +
+      '<div class="field"><label>Date</label>' +
+        '<input class="input" id="aDate" type="date" value="' + todayStr() + '"></div>' +
+      '<div class="field"><label>Time</label>' +
+        '<input class="input" id="aTime" type="time" value="10:00"></div>' +
+    '</div>' +
+    '<p class="muted" style="font-size:12px;margin-top:8px">' +
+    'Serial is auto-assigned per doctor per day. Double-booking (same doctor, same date &amp; time) is blocked.</p>';
+
+  openModal('Book Appointment', body, function(){
+    var patientId = $('#aPatient').value;
+    var doctorId = $('#aDoctor').value;
+    var date = $('#aDate').value;
+    var time = $('#aTime').value;
+    if (!date || !time) { toast('Date and time are required', 'error'); return false; }
+    var clash = DB.appointments.find(function(a){
+      return a.doctorId === doctorId && a.date === date && a.time === time && a.status !== 'Cancelled';
+    });
+    if (clash) { toast('That doctor is already booked at this date & time', 'error'); return false; }
+    var serial = nextSerialFor(date, doctorId);
+    DB.appointments.push({
+      id: genId('appointment','A'),
+      patientId: patientId, doctorId: doctorId,
+      date: date, time: time, serial: serial, status: 'Booked',
+      createdAt: new Date().toISOString()
+    });
+    saveData(); toast('Booked — serial #' + serial, 'success'); renderRoute();
+  }, 'Book');
+}
+
+function completeAppt(id) {
+  var a = DB.appointments.find(function(x){ return x.id === id; });
+  if (!a) return;
+  a.status = 'Completed'; saveData();
+  toast('Appointment completed'); renderRoute();
+}
+
+function cancelAppt(id) {
+  var a = DB.appointments.find(function(x){ return x.id === id; });
+  if (!a) return;
+  a.status = 'Cancelled'; saveData();
+  toast('Appointment cancelled'); renderRoute();
+}
+
+function deleteAppt(id) {
+  confirmDialog('Delete this appointment?', function(){
+    DB.appointments = DB.appointments.filter(function(x){ return x.id !== id; });
+    saveData(); toast('Deleted'); renderRoute();
+  });
+}
+
+/* =====================================================================
+   SECTION 8 — PRESCRIPTIONS
+===================================================================== */
+function viewPrescriptions() {
+  var rows = DB.prescriptions.map(function(pr){
+    var p = DB.patients.find(function(x){ return x.id === pr.patientId; });
+    var d = DB.doctors.find(function(x){ return x.id === pr.doctorId; });
+    return '<tr>' +
+      '<td><strong>' + esc(pr.id) + '</strong></td>' +
+      '<td>' + fmtDate(pr.date) + '</td>' +
+      '<td>' + esc(p ? p.name : '—') + '</td>' +
+      '<td>' + esc(d ? d.name : '—') + '</td>' +
+      '<td>' + pr.items.length + ' item(s)</td>' +
+      '<td class="actions">' +
+        '<button class="btn btn-sm btn-outline" onclick="printRx(\'' + pr.id + '\')">Print</button>' +
+        '<button class="btn btn-sm btn-danger" onclick="deleteRx(\'' + pr.id + '\')">Delete</button>' +
+      '</td></tr>';
+  }).join('');
+
+  return '<div class="card-head">' +
+    '<h2>Prescriptions (' + DB.prescriptions.length + ')</h2>' +
+    '<button class="btn btn-primary" onclick="addPrescription()">+ New Prescription</button>' +
+    '</div>' +
+    '<div class="table-wrap"><table><thead><tr>' +
+    '<th>ID</th><th>Date</th><th>Patient</th><th>Doctor</th>' +
+    '<th>Items</th><th>Actions</th>' +
+    '</tr></thead><tbody>' +
+    (rows || '<tr><td colspan="6" class="empty">No prescriptions.</td></tr>') +
+    '</tbody></table></div>';
+}
+
+function addPrescription() {
+  if (DB.patients.length === 0 || DB.doctors.length === 0) {
+    toast('Add a patient and a doctor first', 'error');
+    return;
+  }
+  var body = '' +
+    '<div class="field"><label>Patient</label><select id="rPatient">' +
+      DB.patients.map(function(p){
+        return '<option value="' + p.id + '">' + esc(p.name) + '</option>';
+      }).join('') +
+    '</select></div>' +
+    '<div class="field"><label>Doctor</label><select id="rDoctor">' +
+      DB.doctors.map(function(d){
+        return '<option value="' + d.id + '">' + esc(d.name) + '</option>';
+      }).join('') +
+    '</select></div>' +
+    '<div class="field"><label>Diagnosis</label>' +
+      '<input class="input" id="rDiagnosis" placeholder="e.g. Viral fever"></div>' +
+    '<div class="field"><label>Medicines — one per line: Name | Dose | Duration</label>' +
+      '<textarea id="rItems" rows="4" placeholder="Napa | 500mg | 5 days&#10;Omeprazole | 20mg | 7 days"></textarea></div>' +
+    '<div class="field"><label>Advice / Notes</label><textarea id="rNotes"></textarea></div>';
+
+  openModal('New Prescription', body, function(){
+    var lines = $('#rItems').value.split('\n')
+      .map(function(l){ return l.trim(); }).filter(Boolean);
+    if (lines.length === 0) { toast('Add at least one medicine', 'error'); return false; }
+    var items = lines.map(function(l){
+      var parts = l.split('|').map(function(s){ return s.trim(); });
+      return { name: parts[0] || '', dose: parts[1] || '', duration: parts[2] || '' };
+    });
+    DB.prescriptions.push({
+      id: genId('prescription','RX'),
+      patientId: $('#rPatient').value,
+      doctorId: $('#rDoctor').value,
+      diagnosis: $('#rDiagnosis').value.trim(),
+      items: items,
+      notes: $('#rNotes').value.trim(),
+      date: todayStr(),
+      createdAt: new Date().toISOString()
+    });
+    saveData(); toast('Prescription saved', 'success'); renderRoute();
+  });
+}
+
+function printRx(id) {
+  var pr = DB.prescriptions.find(function(x){ return x.id === id; });
+  if (!pr) return;
+  var p = DB.patients.find(function(x){ return x.id === pr.patientId; });
+  var d = DB.doctors.find(function(x){ return x.id === pr.doctorId; });
+  var w = window.open('', '_blank', 'width=800,height=900');
+  if (!w) { toast('Popup blocked — allow popups to print', 'error'); return; }
+  w.document.write(
+    '<html><head><title>Prescription ' + esc(pr.id) + '</title><style>' +
+    'body{font-family:Arial,sans-serif;padding:32px;color:#111}' +
+    'h1{font-size:20px;margin-bottom:2px}' +
+    '.sub{color:#555;font-size:12px;margin-bottom:20px}' +
+    '.box{border:1px solid #ccc;border-radius:8px;padding:14px;margin-bottom:16px}' +
+    'table{width:100%;border-collapse:collapse;margin-top:10px}' +
+    'th,td{border:1px solid #ccc;padding:8px;text-align:left;font-size:13px}' +
+    'th{background:#f3f3f3}' +
+    '.foot{margin-top:40px;text-align:right;font-size:12px}' +
+    'hr{border:none;border-top:1px solid #ddd;margin:16px 0}</style></head><body>' +
+    '<h1>' + esc(DB.settings.hospitalName) + '</h1>' +
+    '<div class="sub">Prescription · ' + esc(pr.id) + ' · ' + fmtDate(pr.date) + '</div>' +
+    '<div class="box"><strong>Patient:</strong> ' + esc(p ? p.name : '—') +
+    ' &nbsp; <strong>Age:</strong> ' + esc(p ? p.age : '—') +
+    ' &nbsp; <strong>Blood:</strong> ' + esc(p ? p.bloodGroup : '—') + '<br>' +
+    '<strong>Doctor:</strong> ' + esc(d ? d.name : '—') +
+    (d && d.department ? ' — ' + esc(d.department) : '') + '</div>' +
+    '<strong>Diagnosis:</strong> ' + esc(pr.diagnosis || '—') +
+    '<table><thead><tr><th>#</th><th>Medicine</th><th>Dose</th><th>Duration</th></tr></thead><tbody>' +
+    pr.items.map(function(it, i){
+      return '<tr><td>' + (i+1) + '</td><td>' + esc(it.name) + '</td>' +
+        '<td>' + esc(it.dose) + '</td><td>' + esc(it.duration) + '</td></tr>';
+    }).join('') +
+    '</tbody></table>' +
+    (pr.notes ? '<hr><strong>Advice:</strong> ' + esc(pr.notes) : '') +
+    '<div class="foot">Signature: ____________________</div>' +
+    '<script>window.onload=function(){window.print()}<\/script></body></html>'
+  );
+  w.document.close();
+}
+
+function deleteRx(id) {
+  confirmDialog('Delete this prescription?', function(){
+    DB.prescriptions = DB.prescriptions.filter(function(x){ return x.id !== id; });
+    saveData(); toast('Deleted'); renderRoute();
+  });
+}
+
+/* =====================================================================
+   SECTION 9 — WARDS
+===================================================================== */
+function viewWards() {
+  var wardCards = DB.wards.map(function(w){
+    var occupied = DB.admissions.filter(function(a){
+      return a.wardId === w.id && a.status === 'Admitted';
+    });
+    var bedMap = {};
+    occupied.forEach(function(a){ bedMap[a.bed] = a; });
+    var cells = '';
+    for (var b = 1; b <= w.beds; b++) {
+      var adm = bedMap[b];
+      cells += '<div style="padding:10px;border-radius:10px;text-align:center;' +
+        'font-size:12px;border:1.5px solid ' + (adm ? '#fca5a5' : '#86efac') + ';' +
+        'background:' + (adm ? '#fee2e2' : '#dcfce7') + ';min-width:80px">' +
+        'Bed ' + b + '<br><strong>' + (adm ? 'Occupied' : 'Free') + '</strong></div>';
+    }
+    return '<div class="card">' +
+      '<div class="card-head">' +
+        '<h2>' + esc(w.name) + ' <span class="muted" style="font-weight:400">' +
+        '(' + occupied.length + '/' + w.beds + ' occupied)</span></h2>' +
+        '<button class="btn btn-sm btn-danger" onclick="deleteWard(\'' + w.id + '\')">Delete Ward</button>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px">' + cells + '</div>' +
+      '</div>';
+  }).join('');
+
+  var admRows = DB.admissions.map(function(a){
+    var p = DB.patients.find(function(x){ return x.id === a.patientId; });
+    var w = DB.wards.find(function(x){ return x.id === a.wardId; });
+    return '<tr>' +
+      '<td><strong>' + esc(a.id) + '</strong></td>' +
+      '<td>' + esc(p ? p.name : '—') + '</td>' +
+      '<td>' + esc(w ? w.name : '—') + ' — Bed ' + esc(a.bed) + '</td>' +
+      '<td>' + fmtDate(a.admitDate) + '</td>' +
+      '<td><span class="badge ' + (a.status === 'Admitted' ? 'badge-amber' : 'badge-green') + '">' +
+        esc(a.status) + '</span></td>' +
+      '<td class="actions">' +
+        (a.status === 'Admitted' ?
+          '<button class="btn btn-sm btn-outline" onclick="transferAdm(\'' + a.id + '\')">Transfer</button>' +
+          '<button class="btn btn-sm btn-primary" onclick="dischargeAdm(\'' + a.id + '\')">Discharge</button>' : '') +
+      '</td></tr>';
+  }).join('');
+
+  return '<div class="card-head">' +
+    '<h2>Wards (' + DB.wards.length + ')</h2>' +
+    '<div class="actions">' +
+      '<button class="btn btn-outline" onclick="addWard()">+ Add Ward</button>' +
+      '<button class="btn btn-primary" onclick="admitPatient()">+ Admit Patient</button>' +
+    '</div></div>' +
+    (wardCards || '<div class="empty">No wards yet. Click "Add Ward" to create one.</div>') +
+    '<div class="card-head" style="margin-top:22px"><h2>Admissions</h2></div>' +
+    '<div class="table-wrap"><table><thead><tr>' +
+    '<th>ID</th><th>Patient</th><th>Ward / Bed</th><th>Admit Date</th>' +
+    '<th>Status</th><th>Actions</th>' +
+    '</tr></thead><tbody>' +
+    (admRows || '<tr><td colspan="6" class="empty">No admissions.</td></tr>') +
+    '</tbody></table></div>';
+}
+
+function bedIsOccupied(wardId, bed, exceptAdmId) {
+  return DB.admissions.find(function(a){
+    return a.wardId === wardId && a.bed === bed &&
+           a.status === 'Admitted' && a.id !== exceptAdmId;
+  });
+}
+
+function addWard() {
+  openModal('Add Ward',
+    '<div class="field"><label>Ward Name *</label>' +
+      '<input class="input" id="wName" placeholder="e.g. General Ward"></div>' +
+    '<div class="field"><label>Number of Beds</label>' +
+      '<input class="input" id="wBeds" type="number" min="1" value="10"></div>',
+    function(){
+      var name = $('#wName').value.trim();
+      var beds = Number($('#wBeds').value);
+      if (!name || !beds || beds < 1) {
+        toast('Name and valid bed count are required', 'error');
+        return false;
+      }
+      DB.wards.push({ id: genId('ward','W'), name: name, beds: beds });
+      saveData(); toast('Ward added', 'success'); renderRoute();
+    });
+}
+
+function deleteWard(id) {
+  var hasPatients = DB.admissions.some(function(a){
+    return a.wardId === id && a.status === 'Admitted';
+  });
+  if (hasPatients) {
+    toast('Cannot delete ward with admitted patients', 'error');
+    return;
+  }
+  confirmDialog('Delete this ward?', function(){
+    DB.wards = DB.wards.filter(function(x){ return x.id !== id; });
+    saveData(); toast('Ward deleted'); renderRoute();
+  });
+}
+
+function admitPatient() {
+  if (DB.patients.length === 0 || DB.wards.length === 0) {
+    toast('Add a patient and a ward first', 'error');
+    return;
+  }
+  var body = '' +
+    '<div class="field"><label>Patient</label><select id="adPatient">' +
+      DB.patients.map(function(p){
+        return '<option value="' + p.id + '">' + esc(p.name) + '</option>';
+      }).join('') +
+    '</select></div>' +
+    '<div class="field"><label>Ward</label><select id="adWard">' +
+      DB.wards.map(function(w){
+        return '<option value="' + w.id + '">' + esc(w.name) + ' (' + w.beds + ' beds)</option>';
+      }).join('') +
+    '</select></div>' +
+    '<div class="field"><label>Bed Number</label>' +
+      '<input class="input" id="adBed" type="number" min="1" value="1"></div>' +
+    '<div class="field"><label>Admit Date</label>' +
+      '<input class="input" id="adDate" type="date" value="' + todayStr() + '"></div>';
+
+  openModal('Admit Patient', body, function(){
+    var wardId = $('#adWard').value;
+    var bed = Number($('#adBed').value);
+    var ward = DB.wards.find(function(w){ return w.id === wardId; });
+    if (!ward || bed < 1 || bed > ward.beds) {
+      toast('Invalid bed number', 'error'); return false;
+    }
+    if (bedIsOccupied(wardId, bed)) {
+      toast('Bed already occupied', 'error'); return false;
+    }
+    DB.admissions.push({
+      id: genId('admission','AD'),
+      patientId: $('#adPatient').value,
+      wardId: wardId, bed: bed,
+      admitDate: $('#adDate').value,
+      status: 'Admitted'
+    });
+    saveData(); toast('Patient admitted', 'success'); renderRoute();
+  }, 'Admit');
+}
+
+function transferAdm(id) {
+  var adm = DB.admissions.find(function(x){ return x.id === id; });
+  if (!adm) return;
+  var body = '' +
+    '<div class="field"><label>New Ward</label><select id="trWard">' +
+      DB.wards.map(function(w){
+        return '<option value="' + w.id + '"' + (w.id === adm.wardId ? ' selected' : '') + '>' +
+          esc(w.name) + '</option>';
+      }).join('') +
+    '</select></div>' +
+    '<div class="field"><label>New Bed</label>' +
+      '<input class="input" id="trBed" type="number" min="1" value="' + adm.bed + '"></div>';
+
+  openModal('Transfer Patient', body, function(){
+    var wardId = $('#trWard').value;
+    var bed = Number($('#trBed').value);
+    var ward = DB.wards.find(function(w){ return w.id === wardId; });
+    if (!ward || bed < 1 || bed > ward.beds) {
+      toast('Invalid bed', 'error'); return false;
+    }
+    if (bedIsOccupied(wardId, bed, adm.id)) {
+      toast('Bed already occupied', 'error'); return false;
+    }
+    adm.wardId = wardId; adm.bed = bed;
+    saveData(); toast('Patient transferred', 'success'); renderRoute();
+  }, 'Transfer');
+}
+
+function dischargeAdm(id) {
+  var adm = DB.admissions.find(function(x){ return x.id === id; });
+  if (!adm) return;
+  adm.status = 'Discharged';
+  adm.dischargeDate = todayStr();
+  saveData(); toast('Patient discharged', 'success'); renderRoute();
+}
+
+/* =====================================================================
+   SECTION 10 — PHARMACY
+===================================================================== */
+function viewPharmacy() {
+  var medRows = DB.medicines.map(function(m){
+    var low = m.qty <= (m.reorderLevel || 10);
+    var expired = m.expiry && m.expiry <= todayStr();
+    return '<tr>' +
+      '<td><strong>' + esc(m.id) + '</strong></td>' +
+      '<td>' + esc(m.name) + '</td>' +
+      '<td>' + esc(m.batch || '—') + '</td>' +
+      '<td>' + m.qty + '</td>' +
+      '<td>' + fmtMoney(m.price) + '</td>' +
+      '<td>' + (m.expiry ? fmtDate(m.expiry) : '—') +
+        (expired ? ' <span class="badge badge-red">Expired</span>' : '') + '</td>' +
+      '<td>' + (low ? '<span class="badge badge-amber">Low</span>' :
+                      '<span class="badge badge-green">OK</span>') + '</td>' +
+      '<td class="actions">' +
+        '<button class="btn btn-sm btn-outline" onclick="editMedicine(\'' + m.id + '\')">Edit</button>' +
+        '<button class="btn btn-sm btn-danger" onclick="deleteMedicine(\'' + m.id + '\')">Delete</button>' +
+      '</td></tr>';
+  }).join('');
+
+  var saleRows = DB.sales.slice().reverse().map(function(s){
+    return '<tr>' +
+      '<td><strong>' + esc(s.id) + '</strong></td>' +
+      '<td>' + fmtDate(s.date) + '</td>' +
+      '<td>' + esc(s.items.map(function(i){ return i.name + ' ×' + i.qty; }).join(', ')) + '</td>' +
+      '<td><strong>' + fmtMoney(s.total) + '</strong></td>' +
+      '</tr>';
+  }).join('');
+
+  return '<div class="card-head">' +
+    '<h2>Medicines (' + DB.medicines.length + ')</h2>' +
+    '<div class="actions">' +
+      '<button class="btn btn-outline" onclick="addMedicine()">+ Add Medicine</button>' +
+      '<button class="btn btn-primary" onclick="sellMedicine()">+ Sell</button>' +
+    '</div></div>' +
+    '<div class="table-wrap" style="margin-bottom:24px"><table><thead><tr>' +
+    '<th>ID</th><th>Name</th><th>Batch</th><th>Qty</th>' +
+    '<th>Price</th><th>Expiry</th><th>Stock</th><th>Actions</th>' +
+    '</tr></thead><tbody>' +
+    (medRows || '<tr><td colspan="8" class="empty">No medicines yet.</td></tr>') +
+    '</tbody></table></div>' +
+    '<div class="card-head"><h2>Sales</h2></div>' +
+    '<div class="table-wrap"><table><thead><tr>' +
+    '<th>ID</th><th>Date</th><th>Items</th><th>Total</th>' +
+    '</tr></thead><tbody>' +
+    (saleRows || '<tr><td colspan="4" class="empty">No sales yet.</td></tr>') +
+    '</tbody></table></div>';
+}
+
+function medicineFormHTML(m) {
+  m = m || {};
+  return '' +
+    '<div class="field"><label>Medicine Name *</label>' +
+      '<input class="input" id="mName" value="' + esc(m.name || '') + '"></div>' +
+    '<div class="row">' +
+      '<div class="field"><label>Batch No.</label>' +
+        '<input class="input" id="mBatch" value="' + esc(m.batch || '') + '"></div>' +
+      '<div class="field"><label>Quantity</label>' +
+        '<input class="input" id="mQty" type="number" min="0" value="' + esc(m.qty || 0) + '"></div>' +
+    '</div>' +
+    '<div class="row">' +
+      '<div class="field"><label>Unit Price</label>' +
+        '<input class="input" id="mPrice" type="number" step="0.01" value="' + esc(m.price || 0) + '"></div>' +
+      '<div class="field"><label>Expiry Date</label>' +
+        '<input class="input" id="mExpiry" type="date" value="' + esc(m.expiry || '') + '"></div>' +
+    '</div>' +
+    '<div class="field"><label>Reorder Level</label>' +
+      '<input class="input" id="mReorder" type="number" min="0" value="' + esc(m.reorderLevel || 10) + '"></div>';
+}
+
+function addMedicine() {
+  openModal('Add Medicine', medicineFormHTML(), function(){
+    var name = $('#mName').value.trim();
+    if (!name) { toast('Name is required', 'error'); return false; }
+    DB.medicines.push({
+      id: genId('medicine','M'), name: name,
+      batch: $('#mBatch').value.trim(),
+      qty: Number($('#mQty').value) || 0,
+      price: Number($('#mPrice').value) || 0,
+      expiry: $('#mExpiry').value,
+      reorderLevel: Number($('#mReorder').value) || 10
+    });
+    saveData(); toast('Medicine added', 'success'); renderRoute();
+  });
+}
+
+function editMedicine(id) {
+  var m = DB.medicines.find(function(x){ return x.id === id; });
+  if (!m) return;
+  openModal('Edit Medicine', medicineFormHTML(m), function(){
+    var name = $('#mName').value.trim();
+    if (!name) { toast('Name is required', 'error'); return false; }
+    m.name = name;
+    m.batch = $('#mBatch').value.trim();
+    m.qty = Number($('#mQty').value) || 0;
+    m.price = Number($('#mPrice').value) || 0;
+    m.expiry = $('#mExpiry').value;
+    m.reorderLevel = Number($('#mReorder').value) || 10;
+    saveData(); toast('Medicine updated', 'success'); renderRoute();
+  });
+}
+
+function deleteMedicine(id) {
+  confirmDialog('Delete this medicine?', function(){
+    DB.medicines = DB.medicines.filter(function(x){ return x.id !== id; });
+    saveData(); toast('Deleted'); renderRoute();
+  });
+}
+
+function sellMedicine() {
+  if (DB.medicines.length === 0) {
+    toast('Add medicines first', 'error'); return;
+  }
+  var body = '' +
+    '<div class="field"><label>Medicine</label><select id="sMed">' +
+      DB.medicines.map(function(m){
+        return '<option value="' + m.id + '">' + esc(m.name) + ' (stock: ' + m.qty + ')</option>';
+      }).join('') +
+    '</select></div>' +
+    '<div class="row">' +
+      '<div class="field"><label>Quantity</label>' +
+        '<input class="input" id="sQty" type="number" min="1" value="1"></div>' +
+      '<div class="field"><label>Unit Price</label>' +
+        '<input class="input" id="sPrice" type="number" step="0.01" value="0"></div>' +
+    '</div>';
+
+  openModal('Sell Medicine', body, function(){
+    var med = DB.medicines.find(function(m){ return m.id === $('#sMed').value; });
+    var qty = Number($('#sQty').value);
+    var price = Number($('#sPrice').value);
+    if (!med || qty < 1 || qty > med.qty) {
+      toast('Insufficient stock', 'error'); return false;
+    }
+    med.qty -= qty;
+    DB.sales.push({
+      id: genId('sale','S'), date: todayStr(),
+      items: [{ name: med.name, qty: qty, price: price }],
+      total: qty * price
+    });
+    saveData(); toast('Sale recorded', 'success'); renderRoute();
+  }, 'Sell');
+
+  // Prefill price when medicine changes
+  setTimeout(function(){
+    var sel = $('#sMed');
+    if (!sel) return;
+    var updatePrice = function(){
+      var med = DB.medicines.find(function(m){ return m.id === sel.value; });
+      if (med) $('#sPrice').value = med.price;
+    };
+    sel.onchange = updatePrice;
+    updatePrice();
+  }, 50);
+}
+
+/* =====================================================================
+   SECTION 11 — BILLING
+===================================================================== */
+function viewBilling() {
+  var rows = DB.bills.map(function(b){
+    var p = DB.patients.find(function(x){ return x.id === b.patientId; });
+    var due = b.total - (b.paid || 0);
+    return '<tr>' +
+      '<td><strong>' + esc(b.id) + '</strong></td>' +
+      '<td>' + fmtDate(b.date) + '</td>' +
+      '<td>' + esc(p ? p.name : '—') + '</td>' +
+      '<td>' + fmtMoney(b.subtotal) + '</td>' +
+      '<td>' + fmtMoney(b.discount) + '</td>' +
+      '<td><strong>' + fmtMoney(b.total) + '</strong></td>' +
+      '<td>' + fmtMoney(b.paid || 0) + '</td>' +
+      '<td><span class="badge ' + (due <= 0 ? 'badge-green' : 'badge-red') + '">' +
+        fmtMoney(due) + '</span></td>' +
+      '<td class="actions">' +
+        (due > 0 ? '<button class="btn btn-sm btn-primary" onclick="payBill(\'' + b.id + '\')">Pay</button>' : '') +
+        '<button class="btn btn-sm btn-outline" onclick="printBill(\'' + b.id + '\')">Invoice</button>' +
+        '<button class="btn btn-sm btn-danger" onclick="deleteBill(\'' + b.id + '\')">Delete</button>' +
+      '</td></tr>';
+  }).join('');
+
+  return '<div class="card-head">' +
+    '<h2>Bills (' + DB.bills.length + ')</h2>' +
+    '<button class="btn btn-primary" onclick="addBill()">+ Create Bill</button>' +
+    '</div>' +
+    '<div class="table-wrap"><table><thead><tr>' +
+    '<th>ID</th><th>Date</th><th>Patient</th><th>Subtotal</th>' +
+    '<th>Discount</th><th>Total</th><th>Paid</th><th>Due</th><th>Actions</th>' +
+    '</tr></thead><tbody>' +
+    (rows || '<tr><td colspan="9" class="empty">No bills yet.</td></tr>') +
+    '</tbody></table></div>';
+}
+
+function addBill() {
+  if (DB.patients.length === 0) {
+    toast('Add a patient first', 'error'); return;
+  }
+  var body = '' +
+    '<div class="field"><label>Patient</label><select id="bPatient">' +
+      DB.patients.map(function(p){
+        return '<option value="' + p.id + '">' + esc(p.name) + '</option>';
+      }).join('') +
+    '</select></div>' +
+    '<div class="field"><label>Items — one per line: Description | Amount</label>' +
+      '<textarea id="bItems" rows="4" placeholder="Consultation | 500&#10;Lab test | 800"></textarea></div>' +
+    '<div class="row">' +
+      '<div class="field"><label>Discount</label>' +
+        '<input class="input" id="bDiscount" type="number" step="0.01" value="0"></div>' +
+      '<div class="field"><label>Paid Now</label>' +
+        '<input class="input" id="bPaid" type="number" step="0.01" value="0"></div>' +
+    '</div>';
+
+  openModal('Create Bill', body, function(){
+    var lines = $('#bItems').value.split('\n')
+      .map(function(l){ return l.trim(); }).filter(Boolean);
+    if (lines.length === 0) { toast('Add at least one item', 'error'); return false; }
+    var items = lines.map(function(l){
+      var parts = l.split('|').map(function(s){ return s.trim(); });
+      return { desc: parts[0] || '', amount: Number(parts[1]) || 0 };
+    });
+    var subtotal = items.reduce(function(s, i){ return s + i.amount; }, 0);
+    var discount = Number($('#bDiscount').value) || 0;
+    var total = Math.max(0, subtotal - discount);
+    var paid = Number($('#bPaid').value) || 0;
+    DB.bills.push({
+      id: genId('bill','B'), date: todayStr(),
+      patientId: $('#bPatient').value,
+      items: items, subtotal: subtotal,
+      discount: discount, total: total, paid: paid
+    });
+    saveData(); toast('Bill created', 'success'); renderRoute();
+  }, 'Create');
+}
+
+function payBill(id) {
+  var bill = DB.bills.find(function(x){ return x.id === id; });
+  if (!bill) return;
+  var due = bill.total - (bill.paid || 0);
+  openModal('Record Payment',
+    '<p style="margin-bottom:14px">Total: <strong>' + fmtMoney(bill.total) +
+    '</strong> · Due: <strong>' + fmtMoney(due) + '</strong></p>' +
+    '<div class="field"><label>Payment Amount</label>' +
+      '<input class="input" id="payAmt" type="number" step="0.01" value="' + due.toFixed(2) + '"></div>',
+    function(){
+      var amt = Number($('#payAmt').value) || 0;
+      if (amt <= 0) { toast('Enter a valid amount', 'error'); return false; }
+      bill.paid = (bill.paid || 0) + amt;
+      saveData(); toast('Payment recorded', 'success'); renderRoute();
+    }, 'Pay');
+}
+
+function printBill(id) {
+  var bill = DB.bills.find(function(x){ return x.id === id; });
+  if (!bill) return;
+  var p = DB.patients.find(function(x){ return x.id === bill.patientId; });
+  var due = bill.total - (bill.paid || 0);
+  var w = window.open('', '_blank', 'width=800,height=900');
+  if (!w) { toast('Popup blocked', 'error'); return; }
+  w.document.write(
+    '<html><head><title>Invoice ' + esc(bill.id) + '</title><style>' +
+    'body{font-family:Arial,sans-serif;padding:32px;color:#111}' +
+    'h1{font-size:20px;margin-bottom:2px}' +
+    '.sub{color:#555;font-size:12px;margin-bottom:20px}' +
+    'table{width:100%;border-collapse:collapse;margin-top:14px}' +
+    'th,td{border:1px solid #ccc;padding:8px;text-align:left;font-size:13px}' +
+    'th{background:#f3f3f3}' +
+    '.tot{text-align:right;margin-top:16px;font-size:14px}' +
+    '.tot strong{font-size:16px}</style></head><body>' +
+    '<h1>' + esc(DB.settings.hospitalName) + '</h1>' +
+    '<div class="sub">Invoice · ' + esc(bill.id) + ' · ' + fmtDate(bill.date) + '</div>' +
+    '<div><strong>Patient:</strong> ' + esc(p ? p.name : '—') + '</div>' +
+    '<table><thead><tr><th>#</th><th>Description</th><th>Amount</th></tr></thead><tbody>' +
+    bill.items.map(function(it, i){
+      return '<tr><td>' + (i+1) + '</td><td>' + esc(it.desc) + '</td>' +
+        '<td>' + fmtMoney(it.amount) + '</td></tr>';
+    }).join('') +
+    '</tbody></table>' +
+    '<div class="tot">Subtotal: ' + fmtMoney(bill.subtotal) + '<br>' +
+    'Discount: -' + fmtMoney(bill.discount) + '<br>' +
+    '<strong>Total: ' + fmtMoney(bill.total) + '</strong><br>' +
+    'Paid: ' + fmtMoney(bill.paid || 0) + '<br>' +
+    '<strong>Due: ' + fmtMoney(due) + '</strong></div>' +
+    '<script>window.onload=function(){window.print()}<\/script></body></html>'
+  );
+  w.document.close();
+}
+
+function deleteBill(id) {
+  confirmDialog('Delete this bill?', function(){
+    DB.bills = DB.bills.filter(function(x){ return x.id !== id; });
+    saveData(); toast('Deleted'); renderRoute();
+  });
+}
+
+/* =====================================================================
+   SECTION 12 — REPORTS
+===================================================================== */
+function viewReports() {
+  var datasets = [
+    ['patients','Patients'], ['doctors','Doctors'],
+    ['appointments','Appointments'], ['bills','Bills'],
+    ['medicines','Medicines'], ['admissions','Admissions'],
+    ['prescriptions','Prescriptions'], ['sales','Sales'], ['wards','Wards']
+  ];
+  var grid = datasets.map(function(d){
+    return '<div><h3 style="font-size:14px;margin-bottom:10px">' + d[1] + '</h3>' +
+      '<button class="btn btn-outline btn-sm" onclick="exportCSV(\'' + d[0] + '\')">Export CSV</button></div>';
+  }).join('');
+
+  return '<div class="card">' +
+    '<div class="card-head"><h2>Reports</h2></div>' +
+    '<p class="muted" style="margin-bottom:18px">Export any dataset as CSV or print a summary.</p>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px">' +
+    grid + '</div>' +
+    '<hr style="margin:24px 0;border:none;border-top:1px solid var(--border)">' +
+    '<button class="btn btn-primary" onclick="printSummary()">Print Summary Report</button>' +
+    '</div>';
+}
+
+function exportCSV(key) {
+  var list = DB[key];
+  if (!list || list.length === 0) { toast('Nothing to export', 'error'); return; }
+  var keys = Object.keys(list[0]);
+  var rows = [keys];
+  list.forEach(function(item){
+    rows.push(keys.map(function(k){
+      return typeof item[k] === 'object' ? JSON.stringify(item[k]) : item[k];
+    }));
+  });
+  var csv = rows.map(function(r){
+    return r.map(function(c){
+      var s = String(c == null ? '' : c);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+    }).join(',');
+  }).join('\n');
+  var blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = key + '-' + todayStr() + '.csv';
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  toast('CSV downloaded', 'success');
+}
+
+function printSummary() {
+  var w = window.open('', '_blank', 'width=800,height=900');
+  if (!w) { toast('Popup blocked', 'error'); return; }
+  w.document.write(
+    '<html><head><title>Summary Report</title><style>' +
+    'body{font-family:Arial,sans-serif;padding:32px}h1{font-size:20px}' +
+    'table{width:100%;border-collapse:collapse;margin-top:14px}' +
+    'td,th{border:1px solid #ccc;padding:8px;text-align:left;font-size:13px}' +
+    'th{background:#f3f3f3}</style></head><body>' +
+    '<h1>' + esc(DB.settings.hospitalName) + ' — Summary Report</h1>' +
+    '<p>Generated: ' + new Date().toLocaleString() + '</p>' +
+    '<table><tr><th>Metric</th><th>Count</th></tr>' +
+    '<tr><td>Patients</td><td>' + DB.patients.length + '</td></tr>' +
+    '<tr><td>Doctors</td><td>' + DB.doctors.length + '</td></tr>' +
+    '<tr><td>Appointments</td><td>' + DB.appointments.length + '</td></tr>' +
+    '<tr><td>Prescriptions</td><td>' + DB.prescriptions.length + '</td></tr>' +
+    '<tr><td>Wards</td><td>' + DB.wards.length + '</td></tr>' +
+    '<tr><td>Admissions</td><td>' + DB.admissions.length + '</td></tr>' +
+    '<tr><td>Medicines</td><td>' + DB.medicines.length + '</td></tr>' +
+    '<tr><td>Sales</td><td>' + DB.sales.length + '</td></tr>' +
+    '<tr><td>Bills</td><td>' + DB.bills.length + '</td></tr>' +
+    '</table>' +
+    '<script>window.onload=function(){window.print()}<\/script></body></html>'
+  );
+  w.document.close();
+}
+
+/* =====================================================================
+   SECTION 13 — SETTINGS
+===================================================================== */
+function viewSettings() {
+  return '' +
+    '<div class="card"><div class="card-head"><h2>General</h2></div>' +
+      '<div class="field"><label>Hospital Name</label>' +
+        '<input class="input" id="setHospital" value="' + esc(DB.settings.hospitalName) + '"></div>' +
+      '<div class="field"><label>Currency Symbol</label>' +
+        '<input class="input" id="setCurrency" value="' + esc(DB.settings.currency) + '"></div>' +
+      '<button class="btn btn-primary" onclick="saveGeneral()">Save</button>' +
+    '</div>' +
+    '<div class="card"><div class="card-head"><h2>Change Password</h2></div>' +
+      '<div class="field"><label>Current Password</label>' +
+        '<input class="input" id="curPass" type="password"></div>' +
+      '<div class="field"><label>New Password</label>' +
+        '<input class="input" id="newPass" type="password"></div>' +
+      '<div class="field"><label>Confirm New Password</label>' +
+        '<input class="input" id="confPass" type="password"></div>' +
+      '<button class="btn btn-primary" onclick="changePassword()">Change Password</button>' +
+    '</div>' +
+    '<div class="card"><div class="card-head"><h2>Backup &amp; Restore</h2></div>' +
+      '<p class="muted" style="margin-bottom:16px">Backup downloads all data as JSON. ' +
+      'Restore overwrites current data.</p>' +
+      '<div class="actions">' +
+        '<button class="btn btn-outline" onclick="downloadBackup()">Download Backup</button>' +
+        '<label class="btn btn-outline" style="cursor:pointer">Restore from File' +
+          '<input type="file" id="restoreFile" accept="application/json" style="display:none"></label>' +
+      '</div>' +
+    '</div>' +
+    '<div class="card"><div class="card-head"><h2>Reset</h2></div>' +
+      '<p class="muted" style="margin-bottom:16px">Erase all data and restore defaults. ' +
+      'This cannot be undone.</p>' +
+      '<button class="btn btn-danger" onclick="resetAll()">Reset All Data</button>' +
+    '</div>';
+}
+
+function saveGeneral() {
+  DB.settings.hospitalName = $('#setHospital').value.trim() || 'MediCare';
+  DB.settings.currency = $('#setCurrency').value.trim() || '৳';
+  saveData();
+  $('#brandName').textContent = DB.settings.hospitalName;
+  $('#loginHospitalName').textContent = DB.settings.hospitalName;
+  toast('Settings saved', 'success');
+}
+
+function changePassword() {
+  if ($('#curPass').value !== DB.settings.password) {
+    toast('Current password is incorrect', 'error'); return;
+  }
+  var np = $('#newPass').value;
+  if (np.length < 4) { toast('New password must be at least 4 characters', 'error'); return; }
+  if (np !== $('#confPass').value) { toast('Passwords do not match', 'error'); return; }
+  DB.settings.password = np;
+  saveData();
+  toast('Password changed successfully', 'success');
+  $('#curPass').value = $('#newPass').value = $('#confPass').value = '';
+}
+
+function downloadBackup() {
+  var blob = new Blob([JSON.stringify(DB, null, 2)], { type:'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'medicare-backup-' + todayStr() + '.json';
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  toast('Backup downloaded', 'success');
+}
+
+function resetAll() {
+  confirmDialog('Erase ALL data permanently?', function(){
+    try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+    DB = defaultData();
+    saveData();
+    $('#brandName').textContent = DB.settings.hospitalName;
+    toast('All data reset');
+    renderRoute();
+  });
+}
+
+/* Hook up restore file input after each render of settings */
+function bindRestoreInput() {
+  var inp = document.getElementById('restoreFile');
+  if (!inp) return;
+  inp.onchange = function(e){
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var data = JSON.parse(reader.result);
+        if (!data.settings || !data.patients) throw new Error('Invalid backup');
+        confirmDialog('Restore overwrites all current data. Continue?', function(){
+          DB = Object.assign(defaultData(), data);
+          DB.settings = Object.assign(defaultData().settings, data.settings || {});
+          saveData();
+          $('#brandName').textContent = DB.settings.hospitalName;
+          toast('Data restored', 'success');
+          renderRoute();
+        });
+      } catch (err) {
+        toast('Invalid backup file', 'error');
+      }
+    };
+    reader.readAsText(file);
+  };
+}
+
+/* =====================================================================
+   SECTION 14 — ROUTER
+===================================================================== */
+var ROUTES = {
+  dashboard:    { title:'Dashboard',    view:viewDashboard },
+  patients:     { title:'Patients',     view:viewPatients },
+  doctors:      { title:'Doctors',      view:viewDoctors },
+  appointments: { title:'Appointments', view:viewAppointments },
+  prescriptions:{ title:'Prescriptions',view:viewPrescriptions },
+  wards:        { title:'Wards & Beds', view:viewWards },
+  pharmacy:     { title:'Pharmacy',     view:viewPharmacy },
+  billing:      { title:'Billing',      view:viewBilling },
+  reports:      { title:'Reports',      view:viewReports },
+  settings:     { title:'Settings',     view:viewSettings }
+};
+
+function currentRouteKey() {
+  var h = location.hash.replace(/^#\//, '');
+  return ROUTES[h] ? h : 'dashboard';
+}
+
+function renderRoute() {
+  var key = currentRouteKey();
+  var def = ROUTES[key];
+  document.getElementById('pageTitle').textContent = def.title;
+  $$('#nav a').forEach(function(a){
+    a.classList.toggle('active', a.dataset.route === key);
+  });
+  document.getElementById('view').innerHTML = def.view();
+  if (key === 'settings') bindRestoreInput();
+}
+
+window.addEventListener('hashchange', function(){
+  if (!document.getElementById('app').classList.contains('hidden')) renderRoute();
+});
+
+/* =====================================================================
+   SECTION 15 — BOOT
+===================================================================== */
+// Update login screen with hospital name on first load
+(function boot(){
+  var hn = document.getElementById('loginHospitalName');
+  var bn = document.getElementById('brandName');
+  if (hn) hn.textContent = DB.settings.hospitalName;
+  if (bn) bn.textContent = DB.settings.hospitalName;
+})();
+</script>
+</body>
+</html>
